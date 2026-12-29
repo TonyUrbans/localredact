@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify PDF Redaction Offline — Free Hidden Text &amp; Metadata Inspector</title>
+  <meta name="description" content="Check if your redacted PDF still contains selectable text or hidden author metadata underneath black boxes. 100% local in your browser with zero uploads.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body data-default-preset="verify">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>LocalRedact</span>
+      </a>
+      <nav class="cluster-nav" aria-label="PDF privacy tools">
+        <a href="index.html" class="nav-link">Redact PDF</a>
+        <a href="bank-statement.html" class="nav-link">Bank Statement</a>
+        <a href="remove-metadata.html" class="nav-link">Remove Metadata</a>
+        <a href="flatten-pdf.html" class="nav-link">Flatten PDF</a>
+        <a href="blur-pdf.html" class="nav-link">Blur PDF</a>
+        <a href="verify-redaction.html" class="nav-link active">Verify Redaction</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="trust-badge">
+            <span class="badge-dot" aria-hidden="true"></span>
+            Free &middot; No sign-up &middot; No upload &middot; 100% local in browser
+          </div>
+          <h1>Verify PDF Redaction &mdash; Hidden Text &amp; Metadata Inspector</h1>
+          <p class="bluf-text">
+            LocalRedact Inspector scans any PDF locally in your browser to verify whether selectable text or hidden Author/Creator metadata still remains under black boxes. Zero bytes are uploaded to any server.
+          </p>
+          <ul class="hero-bullets">
+            <li><strong>Instant character count:</strong> tells you the exact number of selectable characters left in the PDF text layer.</li>
+            <li><strong>Metadata audit:</strong> reveals Title, Author, Subject, Creator, and Producer tags still attached.</li>
+            <li><strong>Next step if unsafe:</strong> fix leaked text immediately in our <a href="index.html">Offline PDF Redactor</a>.</li>
+          </ul>
+        </div>
+
+        <div class="tool-card" id="verify-section">
+          <h2>Inspect Any PDF Locally</h2>
+          <p class="bluf-text">Drop or choose a redacted PDF to verify it has 0 hidden characters and 0 metadata fields.</p>
+          <input type="file" id="verify-input" accept="application/pdf,.pdf" hidden>
+          <button type="button" id="verify-btn" class="btn btn-primary">Choose PDF to Inspect</button>
+          <div id="verify-result" class="verify-result hidden" role="status"></div>
+          <div class="next-links">
+            Next: <a href="index.html">Redact PDF offline</a> &middot; <a href="remove-metadata.html">Remove PDF metadata</a> &middot; <a href="flatten-pdf.html">Flatten PDF</a>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <h2 class="section-title">Why black boxes often leak text</h2>
+        <div class="grid-2">
+          <article class="card">
+            <h3>Superficial annotations</h3>
+            <p>Most free viewers draw a visual black shape on top of text while keeping the full character stream searchable and copyable underneath.</p>
+          </article>
+          <article class="card">
+            <h3>How to fix a leaked PDF</h3>
+            <p>Open the file in <a href="index.html">LocalRedact</a> and click <strong>Burn &amp; Download Safe PDF</strong> to rasterize pages into flat pixels and wipe metadata.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 LocalRedact. Client-side PDF privacy utilities.</p>
+      <div class="footer-links">
+        <button type="button" class="link-btn" data-modal="about">About</button>
+        <button type="button" class="link-btn" data-modal="privacy">Privacy Policy</button>
+        <button type="button" class="link-btn" data-modal="terms">Terms of Use</button>
+        <button type="button" class="link-btn" data-modal="contact">Contact</button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="info-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title">Info</h3>
+        <button type="button" id="modal-close" class="btn btn-ghost" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+</body>
+</html>

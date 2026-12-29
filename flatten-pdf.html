@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flatten & Rasterize PDF Offline — Prevent Copying Text</title>
+  <meta name="description" content="Convert PDF pages into flat bitmap images in your browser so text cannot be selected, copied, or edited. Free, no sign-up, no upload.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body data-default-preset="flatten">
+  <!-- Block 1: Cluster Navigation -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>LocalRedact</span>
+      </a>
+      <nav class="cluster-nav" aria-label="PDF privacy tools">
+        <a href="index.html" class="nav-link">Redact PDF</a>
+        <a href="bank-statement.html" class="nav-link">Bank Statement</a>
+        <a href="remove-metadata.html" class="nav-link">Remove Metadata</a>
+        <a href="flatten-pdf.html" class="nav-link active">Flatten PDF</a>
+        <a href="blur-pdf.html" class="nav-link">Blur PDF</a>
+        <a href="verify-redaction.html" class="nav-link">Verify Redaction</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Block 2: Hero + Interactive Tool Above the Fold -->
+    <section id="tool" class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="trust-badge">
+            <span class="badge-dot" aria-hidden="true"></span>
+            Free &middot; No sign-up &middot; No upload &middot; 100% local in browser
+          </div>
+          <h1>Flatten &amp; Rasterize PDF &mdash; Prevent Copying Text</h1>
+          <p class="bluf-text">
+            LocalRedact converts each PDF page into a clean raster image at 150-300 DPI and rebuilds a flat PDF directly in your browser. Remaining text cannot be selected, highlighted, or edited, with zero server uploads.
+          </p>
+          <ul class="hero-bullets">
+            <li><strong>True pixel-burn redaction:</strong> converts pages into flat images so hidden text can never be copied or searched.</li>
+            <li><strong>Zero server uploads:</strong> verify 0 KB outbound traffic in your browser Network tab.</li>
+            <li><strong>Instant PII finder:</strong> auto-highlights SSNs, card numbers, emails, and US phone numbers locally.</li>
+          </ul>
+          <div class="privacy-note">
+            Your file is processed strictly inside your browser memory and never leaves your computer.
+          </div>
+        </div>
+
+        <div class="tool-card" aria-label="PDF Redactor Workspace">
+          <!-- Initial Dropzone -->
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop PDF file here or click to select">
+            <input type="file" id="pdf-input" accept="application/pdf,.pdf" hidden>
+            <div class="dropzone-icon" aria-hidden="true">PDF</div>
+            <h2>Drop your PDF here</h2>
+            <p>Bank statements, tax returns, contracts, or IDs</p>
+            <div class="dropzone-actions">
+              <button type="button" id="select-file-btn" class="btn btn-primary">Choose PDF File</button>
+              <button type="button" id="sample-pdf-btn" class="btn btn-secondary">Try Sample Bank Statement</button>
+            </div>
+            <p class="dropzone-hint">Works offline after page load &middot; No page limit</p>
+          </div>
+
+          <!-- Active Editor Workspace -->
+          <div id="workspace" class="workspace hidden">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <button type="button" id="mode-black" class="btn btn-tool active" title="Solid black pixel-burn">Black Out</button>
+                <button type="button" id="mode-blur" class="btn btn-tool" title="Pixelate / blur region">Blur (Pixelate)</button>
+                <button type="button" id="auto-pii-btn" class="btn btn-accent" title="Find SSN, cards, emails locally">Auto-Detect PII</button>
+              </div>
+              <div class="toolbar-group">
+                <button type="button" id="undo-btn" class="btn btn-ghost">Undo</button>
+                <button type="button" id="clear-page-btn" class="btn btn-ghost">Clear Page</button>
+                <button type="button" id="change-file-btn" class="btn btn-ghost">New File</button>
+              </div>
+            </div>
+
+            <div class="status-strip">
+              <span id="file-meta-info">Loaded locally (0 bytes uploaded)</span>
+              <span id="box-count-info">0 redactions on page</span>
+            </div>
+
+            <div class="canvas-stage" id="canvas-stage">
+              <canvas id="pdf-canvas"></canvas>
+              <canvas id="overlay-canvas"></canvas>
+            </div>
+
+            <div class="workspace-footer">
+              <div class="page-controls">
+                <button type="button" id="prev-page-btn" class="btn btn-ghost">&larr; Prev</button>
+                <span id="page-indicator">Page 1 of 1</span>
+                <button type="button" id="next-page-btn" class="btn btn-ghost">Next &rarr;</button>
+              </div>
+
+              <div class="export-controls">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="strip-meta-check" checked>
+                  <span>Strip metadata</span>
+                </label>
+                <select id="dpi-select" class="select-input" aria-label="Export quality DPI">
+                  <option value="150">150 DPI (Fast)</option>
+                  <option value="200" selected>200 DPI (Balanced)</option>
+                  <option value="300">300 DPI (Print)</option>
+                </select>
+                <button type="button" id="export-btn" class="btn btn-primary">Burn &amp; Download Safe PDF</button>
+              </div>
+            </div>
+
+            <div id="export-report" class="export-report hidden" role="status"></div>
+
+            <!-- Internal Cluster Cross-Linking below buttons (bpmkey pattern) -->
+            <div class="next-links">
+              Next: <a href="verify-redaction.html">Verify 0 hidden characters remain</a> &middot; <a href="remove-metadata.html">Remove PDF metadata</a> &middot; <a href="flatten-pdf.html">Flatten PDF</a>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Block 3: 3-Step Instructions -->
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">How to permanently redact a PDF offline</h2>
+        <div class="grid-3">
+          <article class="card">
+            <div class="step-num">1</div>
+            <h3>Open PDF locally</h3>
+            <p>Drop a bank statement, contract, or tax form. Your browser renders the pages locally without sending the file anywhere.</p>
+          </article>
+          <article class="card">
+            <div class="step-num">2</div>
+            <h3>Mark or auto-detect PII</h3>
+            <p>Draw black or blurred boxes over sensitive lines, or click <strong>Auto-Detect PII</strong> to catch SSNs, card numbers, and emails.</p>
+          </article>
+          <article class="card">
+            <div class="step-num">3</div>
+            <h3>Burn &amp; download</h3>
+            <p>Click <strong>Burn &amp; Download Safe PDF</strong>. Each page is rasterized into pixels and stripped of Author, Creator, and XMP metadata.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Block 4: Technical Expertise (4 E-E-A-T Cards) -->
+    <section id="tech-section" class="section section-alt">
+      <div class="container">
+        <h2 class="section-title">Why simple black boxes fail &mdash; and how pixel-burn works</h2>
+        <div class="grid-2">
+          <article class="card">
+            <h3>1. The hidden text-layer trap</h3>
+            <p>Drawing a black rectangle in basic viewers only covers text visually. Anyone receiving the file can press Ctrl+A, copy, and paste the original numbers underneath.</p>
+          </article>
+          <article class="card">
+            <h3>2. Irreversible Canvas rasterization</h3>
+            <p>LocalRedact draws your redactions directly onto an offscreen bitmap at 150-300 DPI and rebuilds a flat PDF. The underlying character stream is permanently destroyed.</p>
+          </article>
+          <article class="card">
+            <h3>3. Complete metadata sanitization</h3>
+            <p>PDFs quietly store your name, company software, and edit timestamps in Info dictionaries and XMP streams. Our export clears Title, Author, Subject, Creator, and Producer.</p>
+          </article>
+          <article class="card">
+            <h3>4. Verifiable zero-upload privacy</h3>
+            <p>Open Developer Tools (F12 &gt; Network) before dropping a document. You will see zero POST requests &mdash; all parsing and rendering run inside your own CPU and RAM.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Block 5: Interactive Micro-Tool (Verify Redacted PDF) -->
+    <section id="verify-section" class="section">
+      <div class="container">
+        <div class="verify-box">
+          <div class="verify-copy">
+            <h2 class="section-title">Verify Your Redacted PDF (Hidden Text Inspector)</h2>
+            <p>Not sure if a blacked-out document is actually safe to send? Drop any PDF here to inspect whether selectable text or hidden author metadata still exists inside the file.</p>
+          </div>
+          <div class="verify-action">
+            <input type="file" id="verify-input" accept="application/pdf,.pdf" hidden>
+            <button type="button" id="verify-btn" class="btn btn-primary">Inspect Any PDF Locally</button>
+          </div>
+        </div>
+        <div id="verify-result" class="verify-result hidden" role="status"></div>
+      </div>
+    </section>
+
+    <!-- Block 6: Honest Limitations + Open-Source Desktop Alternatives -->
+    <section class="section section-alt">
+      <div class="container">
+        <h2 class="section-title">Honest limitations &amp; desktop alternatives</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>When this browser tool is not ideal</h3>
+            <ul class="plain-list">
+              <li><strong>Very large 200+ page scans:</strong> browser memory limits may slow down 300 DPI rasterization on older laptops.</li>
+              <li><strong>Digital signatures:</strong> rasterizing or stripping metadata invalidates cryptographic PDF signatures.</li>
+              <li><strong>Selectable text preservation:</strong> because pixel-burn flattens pages into images, remaining non-redacted text also becomes non-selectable.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Free open-source desktop tools</h3>
+            <ul class="plain-list">
+              <li><strong>Stirling PDF:</strong> self-hosted / local open-source suite with regex redaction for heavy batch workflows.</li>
+              <li><strong>PDF24 Creator:</strong> free Windows desktop utility for offline flattening and document assembly.</li>
+              <li><strong>LibreOffice Draw:</strong> open-source desktop editor when you need manual vector object deletion before exporting.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Block 7: FAQ Accordion -->
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Frequently asked questions</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Are my PDF files ever uploaded to a server?</summary>
+            <p>No. LocalRedact uses client-side JavaScript (PDF.js and PDF-lib) inside your browser sandbox. Once the page loads, you can even turn off Wi-Fi and redact documents completely offline.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can someone copy or unhide text under the black boxes?</summary>
+            <p>No. When you click Burn &amp; Download Safe PDF, every page is flattened into a raster image at your chosen DPI and packed into a new PDF with zero text objects behind the black or blurred regions.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How does Auto-Detect PII work without AI APIs?</summary>
+            <p>It scans the local PDF text layer inside your browser using deterministic pattern matching for Social Security Numbers, 16-digit payment cards, email addresses, and US phone numbers.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What hidden metadata gets removed?</summary>
+            <p>By default, LocalRedact clears the Author, Title, Subject, Keywords, Creator application, and Producer fields from the exported document.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Is it safe for bank statements, paystubs, and legal contracts?</summary>
+            <p>Yes. Because zero bytes leave your computer, it avoids the privacy risks of cloud PDF websites. You can double-check the downloaded file immediately using the Hidden Text Inspector above.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Block 8: Service Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 LocalRedact. Client-side PDF privacy utilities.</p>
+      <div class="footer-links">
+        <button type="button" class="link-btn" data-modal="about">About</button>
+        <button type="button" class="link-btn" data-modal="privacy">Privacy Policy</button>
+        <button type="button" class="link-btn" data-modal="terms">Terms of Use</button>
+        <button type="button" class="link-btn" data-modal="contact">Contact</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightweight Service Modal -->
+  <div id="info-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title">Info</h3>
+        <button type="button" id="modal-close" class="btn btn-ghost" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+</body>
+</html>
