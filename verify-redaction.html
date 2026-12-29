@@ -16,6 +16,8 @@
   <meta property="og:url" content="https://localredact.pro/verify-redaction.html">
   <meta name="twitter:card" content="summary">
   <link rel="stylesheet" href="styles.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Verify PDF Redaction Offline — Free Hidden Text & Metadata Inspector", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "url": "https://localredact.pro/verify-redaction.html", "description": "Check if your redacted PDF still contains selectable text or hidden author metadata underneath black boxes. 100% local in your browser with zero uploads.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How does the Hidden Text Inspector check my PDF?", "acceptedAnswer": {"@type": "Answer", "text": "It runs PDF.js locally in your browser to count every selectable text character and inspect Title, Author, Subject, Creator, and Producer metadata fields."}}, {"@type": "Question", "name": "What does \"0 selectable characters\" mean?", "acceptedAnswer": {"@type": "Answer", "text": "It means no copyable text layer remains in the PDF, so hidden numbers cannot be selected or extracted from underneath black boxes."}}, {"@type": "Question", "name": "Why did my redacted PDF fail the check?", "acceptedAnswer": {"@type": "Answer", "text": "Most basic PDF viewers only place a black rectangle on top of existing text. Open the file in LocalRedact and click Burn & Download Safe PDF to flatten it."}}, {"@type": "Question", "name": "Can I drag and drop a PDF onto this page?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Drop any PDF directly onto the inspector card or click Choose PDF to Inspect."}}, {"@type": "Question", "name": "Are inspected documents uploaded anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. Inspection happens 100% inside your browser memory with zero outbound network requests."}}]}</script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" defer></script>
   <script src="app.js" defer></script>
@@ -23,10 +25,7 @@
 <body data-default-preset="verify">
   <header class="site-header">
     <div class="container header-inner">
-      <a href="index.html" class="brand">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span>LocalRedact</span>
-      </a>
+      <a href="index.html" class="brand"><span class="brand-dot" aria-hidden="true"></span><span>LocalRedact</span></a>
       <nav class="cluster-nav" aria-label="PDF privacy tools">
         <a href="index.html" class="nav-link">Redact PDF</a>
         <a href="bank-statement.html" class="nav-link">Bank Statement</a>
@@ -57,9 +56,9 @@
           </ul>
         </div>
 
-        <div class="tool-card" id="verify-section">
+        <div class="tool-card verify-box" id="verify-section" style="display:block;">
           <h2>Inspect Any PDF Locally</h2>
-          <p class="bluf-text">Drop or choose a redacted PDF to verify it has 0 hidden characters and 0 metadata fields.</p>
+          <p class="bluf-text">Drag &amp; drop a redacted PDF right here or click below to verify 0 hidden characters and 0 metadata fields.</p>
           <input type="file" id="verify-input" accept="application/pdf,.pdf" hidden>
           <button type="button" id="verify-btn" class="btn btn-primary">Choose PDF to Inspect</button>
           <div id="verify-result" class="verify-result hidden" role="status"></div>
@@ -70,18 +69,75 @@
       </div>
     </section>
 
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">How to audit a redacted PDF in 3 steps</h2>
+        <div class="grid-3">
+          <article class="card"><div class="step-num">1</div><h3>Drop your exported PDF</h3><p>Drag your finished document onto the inspector card. Nothing is uploaded.</p></article>
+          <article class="card"><div class="step-num">2</div><h3>Read the character count</h3><p>We scan every page for leftover selectable text and read Info dictionary metadata.</p></article>
+          <article class="card"><div class="step-num">3</div><h3>Fix leaks if detected</h3><p>If text or Author tags appear, open <a href="index.html">LocalRedact</a> and burn the file into flat pixels.</p></article>
+        </div>
+      </div>
+    </section>
+
     <section class="section section-alt">
       <div class="container">
-        <h2 class="section-title">Why black boxes often leak text</h2>
+        <h2 class="section-title">Why black boxes often leak sensitive text</h2>
         <div class="grid-2">
-          <article class="card">
-            <h3>Superficial annotations</h3>
-            <p>Most free viewers draw a visual black shape on top of text while keeping the full character stream searchable and copyable underneath.</p>
-          </article>
-          <article class="card">
-            <h3>How to fix a leaked PDF</h3>
-            <p>Open the file in <a href="index.html">LocalRedact</a> and click <strong>Burn &amp; Download Safe PDF</strong> to rasterize pages into flat pixels and wipe metadata.</p>
-          </article>
+          <article class="card"><h3>Superficial annotations</h3><p>Most free viewers draw a visual black shape on top of text while keeping the full character stream searchable and copyable underneath.</p></article>
+          <article class="card"><h3>Unstripped author fingerprints</h3><p>Even when text is flattened, Info fields can still reveal who exported the document and which software created it.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <h2 class="section-title">Honest limitations &amp; open-source desktop alternatives</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>When browser-only processing is not ideal</h3>
+            <ul class="plain-list">
+              <li><strong>Very large 200+ page scans:</strong> browser RAM limits can slow down 300 DPI rasterization on older laptops.</li>
+              <li><strong>Cryptographic signatures:</strong> flattening or stripping metadata invalidates existing digital PDF signatures.</li>
+              <li><strong>Password-protected PDFs:</strong> unlock encrypted documents locally before loading them here.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Free open-source desktop tools</h3>
+            <ul class="plain-list">
+              <li><a href="https://www.stirlingpdf.com/" target="_blank" rel="noopener noreferrer"><strong>Stirling PDF</strong></a>: self-hosted open-source suite with regex redaction for heavy batch workflows.</li>
+              <li><a href="https://tools.pdf24.org/en/creator" target="_blank" rel="noopener noreferrer"><strong>PDF24 Creator</strong></a>: free Windows desktop utility for offline flattening and document assembly.</li>
+              <li><a href="https://www.libreoffice.org/discover/draw/" target="_blank" rel="noopener noreferrer"><strong>LibreOffice Draw</strong></a>: open-source desktop editor for manual vector object deletion before export.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Frequently asked questions</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>How does the Hidden Text Inspector check my PDF?</summary>
+            <p>It runs PDF.js locally in your browser to count every selectable text character and inspect Title, Author, Subject, Creator, and Producer metadata fields.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What does &quot;0 selectable characters&quot; mean?</summary>
+            <p>It means no copyable text layer remains in the PDF, so hidden numbers cannot be selected or extracted from underneath black boxes.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Why did my redacted PDF fail the check?</summary>
+            <p>Most basic PDF viewers only place a black rectangle on top of existing text. Open the file in LocalRedact and click Burn &amp; Download Safe PDF to flatten it.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I drag and drop a PDF onto this page?</summary>
+            <p>Yes. Drop any PDF directly onto the inspector card or click Choose PDF to Inspect.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Are inspected documents uploaded anywhere?</summary>
+            <p>No. Inspection happens 100% inside your browser memory with zero outbound network requests.</p>
+          </details>
         </div>
       </div>
     </section>
@@ -94,19 +150,10 @@
         <a href="about.html">About</a>
         <a href="privacy.html">Privacy Policy</a>
         <a href="terms.html">Terms of Use</a>
-        <a href="localredact-vs-cloud-pdf-redactors.html">Compare</a>
+        <a href="localredact-vs-cloud-pdf-redactors.html">vs Cloud Tools</a>
+        <a href="localredact-vs-adobe-acrobat.html">vs Acrobat Pro</a>
       </div>
     </div>
   </footer>
-
-  <div id="info-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3 id="modal-title">Info</h3>
-        <button type="button" id="modal-close" class="btn btn-ghost" aria-label="Close modal">&times;</button>
-      </div>
-      <div id="modal-body" class="modal-body"></div>
-    </div>
-  </div>
 </body>
 </html>

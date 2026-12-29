@@ -340,10 +340,15 @@ h1 {
   border: 1px solid var(--border);
   border-radius: 8px;
   background: #cbd5e1;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
+  text-align: center;
   padding: 8px;
+}
+
+.canvas-wrapper {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+  max-width: 100%;
 }
 
 .canvas-stage canvas {
@@ -354,11 +359,39 @@ h1 {
 
 #overlay-canvas {
   position: absolute;
-  top: 8px;
-  left: 50%;
-  transform: translateX(-50%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
   cursor: crosshair;
   touch-action: none;
+}
+
+#overlay-canvas.overlay-scroll {
+  pointer-events: none;
+  touch-action: auto;
+  cursor: grab;
+}
+
+.tool-alert {
+  margin-bottom: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  border: 1px solid #fde68a;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.tool-alert.error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.btn-tool.active-danger {
+  background: var(--danger);
+  color: #ffffff;
 }
 
 .workspace-footer {
@@ -651,10 +684,19 @@ h1 {
   display: none !important;
 }
 
+.verify-box.dragover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
 /* Responsive Breakpoints (1280 / 768 / 375 / 320 px) */
 @media (max-width: 960px) {
   .hero-grid {
     grid-template-columns: 1fr;
+  }
+
+  .tool-card {
+    order: -1;
   }
 }
 
