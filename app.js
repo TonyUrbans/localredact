@@ -61,7 +61,7 @@
     },
     contact: {
       title: "Contact",
-      html: "<p>Questions or bug reports? Reach us at support@localredact.example (placeholder before domain setup).</p>",
+      html: "<p>Questions or bug reports? Reach us at support@localredact.pro.</p>",
     },
   };
 
