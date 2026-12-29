@@ -595,6 +595,7 @@ h1 {
   gap: 14px;
 }
 
+.footer-links a,
 .link-btn {
   background: none;
   border: none;
@@ -605,6 +606,7 @@ h1 {
   text-decoration: underline;
 }
 
+.footer-links a:hover,
 .link-btn:hover {
   color: var(--text);
 }
